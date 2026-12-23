@@ -115,7 +115,7 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
 /* GAME */
 #game-screen{position:relative;background:linear-gradient(180deg,#5DD4E0 0%,#2EA39E 60%,#1F4068 100%)}
 #game-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
-.hud{position:absolute;top:14px;left:14px;right:14px;
+.hud{position:absolute;top:14px;left:14px;right:60px;
   display:flex;justify-content:space-between;align-items:flex-start;gap:8px;
   pointer-events:none;z-index:10}
 .hud-card{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);
@@ -148,6 +148,31 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
 @keyframes comboFloat{0%{transform:translateY(0) scale(.5);opacity:0}
   20%{transform:translateY(-8px) scale(1.2);opacity:1}
   100%{transform:translateY(-50px) scale(.95);opacity:0}}
+
+/* HUD: best progress, score bump, zone banner */
+.hud-bestbar{height:4px;border-radius:4px;background:rgba(31,64,104,.12);margin-top:5px;overflow:hidden}
+.hud-bestbar i{display:block;height:100%;width:0;border-radius:4px;
+  background:linear-gradient(90deg,#5DD4E0,#FFB199,#FFD24A);transition:width .25s ease-out}
+.hud-bestlbl{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:.6px;margin-top:3px;white-space:nowrap}
+.hud-card.close-to-best .hud-bestlbl{color:var(--coral-deep);animation:bestPulse .6s ease-in-out infinite}
+.hud-card.beat-best{background:linear-gradient(135deg,#FFE680,#FFB199)}
+.hud-card.beat-best .hud-bestlbl,.hud-card.beat-best .hud-label{color:#fff}
+.hud-card.beat-best .hud-value{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.hud-card.beat-best .hud-bestbar{display:none}
+@keyframes bestPulse{50%{opacity:.45}}
+.hud-value.bump{animation:scoreBump .28s ease-out}
+@keyframes scoreBump{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
+.zone-banner{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);z-index:16;pointer-events:none;
+  text-align:center;color:#fff;opacity:0;white-space:nowrap}
+.zone-banner.show{animation:zoneIn 2.4s ease-out forwards}
+.zone-banner .zb-sub{font-size:11px;font-weight:700;letter-spacing:3px;opacity:.85}
+.zone-banner .zb-name{font-size:30px;font-weight:700;letter-spacing:.5px;
+  text-shadow:0 2px 14px rgba(0,0,0,.35),0 0 24px rgba(255,255,255,.35)}
+@keyframes zoneIn{0%{opacity:0;transform:translate(-50%,-30%) scale(.85)}
+  15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}25%{transform:translate(-50%,-50%) scale(1)}
+  80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+.combo-popup.close{text-shadow:2px 2px 0 #2EA39E,-2px -2px 0 #2EA39E,2px -2px 0 #2EA39E,-2px 2px 0 #2EA39E;font-size:20px}
+.combo-popup.gold{font-size:30px;text-shadow:2px 2px 0 #E89B1F,-2px -2px 0 #E89B1F,2px -2px 0 #E89B1F,-2px 2px 0 #E89B1F}
 
 /* MODAL / OVERLAY */
 .overlay{position:fixed;inset:0;background:rgba(31,64,104,.45);display:flex;align-items:center;
@@ -191,6 +216,16 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
   box-shadow:0 4px 12px rgba(46,163,158,.25)}
 .result-share:active{transform:scale(.98)}
 .result-share:disabled{opacity:.6;cursor:default}
+.result-extra{font-size:13px;color:var(--ink);font-weight:600;line-height:1.5;margin:-4px 0 14px;
+  display:flex;flex-direction:column;gap:6px}
+.result-extra:empty{display:none}
+.rx-line{background:var(--bg-light);border-radius:12px;padding:8px 10px}
+.rx-line.hot{background:#FFF1E8;color:var(--coral-deep)}
+.rx-line.unlock{background:linear-gradient(135deg,#FFF6CC,#FFE1D6);color:#B4531F;font-weight:700;
+  animation:unlockPop .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes unlockPop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.result-score.new-best{background:linear-gradient(135deg,#FFB347,#FF6B9A);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;animation:scoreBump .5s ease-out}
 .result-actions{display:flex;gap:10px;margin-top:6px}
 .result-actions .btn{flex:1;font-size:15px;padding:12px}
 
@@ -257,6 +292,10 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
 .sd-card.selected .sd-name{color:var(--coral-deep)}
 .sd-badge{position:absolute;top:4px;right:4px;background:var(--coral-deep);color:#fff;
   font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;line-height:1.4}
+.sd-card.locked{background:#EEF4F7;cursor:pointer}
+.sd-card.locked .sd-vis{filter:grayscale(1) brightness(.6);opacity:.55}
+.sd-card.locked .sd-name{color:var(--muted)}
+.sd-lock{position:absolute;inset:auto 0 30px 0;font-size:10px;font-weight:700;color:var(--ink)}
 .sd-confirm{display:block;width:100%;padding:14px;background:var(--coral-deep);color:#fff;
   font-size:16px;font-weight:700;border:none;border-radius:14px;cursor:pointer;
   font-family:inherit;letter-spacing:.3px}
@@ -351,9 +390,11 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
   <div class="screen" id="game-screen">
     <button class="hud-sound" id="sound-btn">🔊</button>
     <div class="hud">
-      <div class="hud-card">
+      <div class="hud-card" id="score-card">
         <div class="hud-label">SCORE</div>
         <div class="hud-value" id="game-score">0</div>
+        <div class="hud-bestbar"><i id="hud-bestfill"></i></div>
+        <div class="hud-bestlbl" id="hud-bestlbl">BEST 0</div>
       </div>
       <div class="hud-card hud-combo idle" id="combo-card">
         <div class="hud-label">COMBO</div>
@@ -361,6 +402,7 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
       </div>
     </div>
     <canvas id="game-canvas"></canvas>
+    <div class="zone-banner" id="zone-banner"><div class="zb-sub" id="zb-sub">ZONE 2</div><div class="zb-name" id="zb-name">Kelp Forest</div></div>
     <div class="game-overlay" id="game-overlay">
       <div class="game-overlay-inner">
         <div class="game-overlay-title" id="game-overlay-title">Tap to Dive!</div>
@@ -441,7 +483,7 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
     </div>
     <div class="result-stats">
       <div class="rstat">
-        <div class="rstat-label">MAX COMBO</div>
+        <div class="rstat-label">COMBO</div>
         <div class="rstat-value" id="res-combo">0</div>
       </div>
       <div class="rstat">
@@ -452,7 +494,12 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
         <div class="rstat-label">PEARLS</div>
         <div class="rstat-value" id="res-gems">0</div>
       </div>
+      <div class="rstat">
+        <div class="rstat-label">CLOSE</div>
+        <div class="rstat-value" id="res-close">0</div>
+      </div>
     </div>
+    <div class="result-extra" id="result-extra"></div>
     <button class="result-share" id="share-btn" type="button">
       <span>📤</span><span>Share Score</span>
     </button>
@@ -499,15 +546,18 @@ const SEAHORSE_SVG_INLINE = `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org
 const SEAHORSE_PNG_SRC = 'seahorse.png';
 
 const CHARACTERS = [
-  { id:'seahorse', name:'Seahorse',      type:'image', src:SEAHORSE_PNG_SRC, ico:'🐴', hint:'WATER POP main character' },
-  { id:'fish',     name:'Tropical Fish', type:'emoji', ico:'🐠', hint:'Reef regular' },
-  { id:'puffer',   name:'Pufferfish',    type:'emoji', ico:'🐡', hint:'Inflates when scared' },
-  { id:'turtle',   name:'Turtle',        type:'emoji', ico:'🐢', hint:'Slow & steady' },
-  { id:'octopus',  name:'Octopus',       type:'emoji', ico:'🐙', hint:'Eight arms of cool' },
-  { id:'dolphin',  name:'Dolphin',       type:'emoji', ico:'🐬', hint:'Ocean MVP' },
-  { id:'crab',     name:'Crab',          type:'emoji', ico:'🦀', hint:'Sideways hopper' },
-  { id:'shark',    name:'Baby Shark',    type:'emoji', ico:'🦈', hint:'Doo doo doo' },
+  { id:'seahorse', name:'Seahorse',      type:'image', src:SEAHORSE_PNG_SRC, ico:'🐴', hint:'WATER POP main character', unlock:0 },
+  { id:'fish',     name:'Tropical Fish', type:'emoji', ico:'🐠', hint:'Reef regular', unlock:0 },
+  { id:'puffer',   name:'Pufferfish',    type:'emoji', ico:'🐡', hint:'Inflates when scared', unlock:10 },
+  { id:'turtle',   name:'Turtle',        type:'emoji', ico:'🐢', hint:'Slow & steady', unlock:20 },
+  { id:'crab',     name:'Crab',          type:'emoji', ico:'🦀', hint:'Sideways hopper', unlock:30 },
+  { id:'octopus',  name:'Octopus',       type:'emoji', ico:'🐙', hint:'Eight arms of cool', unlock:45 },
+  { id:'dolphin',  name:'Dolphin',       type:'emoji', ico:'🐬', hint:'Ocean MVP', unlock:65 },
+  { id:'shark',    name:'Baby Shark',    type:'emoji', ico:'🦈', hint:'Doo doo doo', unlock:90 },
 ];
+// Friends unlock as your best score grows (a goal to chase). Anyone already using a friend keeps it.
+function isUnlocked(c){ return (c.unlock || 0) <= ((player && player.best_score) || 0) || c.id === getCurrentCharId(); }
+function nextLocked(best){ return CHARACTERS.find(c => (c.unlock || 0) > best) || null; }
 
 // Preload PNG (primary) and SVG (fallback) for canvas drawing
 const seahorsePngImg = new Image();
@@ -574,64 +624,131 @@ function yesterdayET(){
 }
 
 // ===== Sounds =====
+// Underwater sound design: everything runs through a soft lowpass + reverb bus.
+//   dive = bubbly "bloop", gates = marimba notes that climb a pentatonic scale with the combo,
+//   pearl = glassy bell + whoosh, close call = airy swish, new best = fanfare, zone = deep swell.
 let toneReady = false, soundOn = true;
-let synthMain, synthFX, tromboneSynth;
+let fxBus, verb, bloopSyn, pluckSyn, bellSyn, swellSyn, noiseSrc, noiseFilt, noiseEnv, tromboneSynth;
 async function initSound(){
   if(toneReady) return;
-  await Tone.start();
-  synthMain = new Tone.Synth({
-    oscillator:{type:'triangle'}, envelope:{attack:0.01,decay:0.15,sustain:0.05,release:0.2}
-  }).toDestination();
-  synthMain.volume.value = -8;
-  synthFX = new Tone.PolySynth(Tone.Synth, {
-    oscillator:{type:'sine'}, envelope:{attack:0.01,decay:0.2,sustain:0.05,release:0.3}
-  }).toDestination();
-  synthFX.volume.value = -10;
-  // Trombone synth for the death sound — sawtooth + lowpass + portamento.
-  // Portamento makes setNote() smoothly slide pitch instead of jumping = "wah-wah" effect.
-  tromboneSynth = new Tone.MonoSynth({
-    oscillator: { type: 'sawtooth' },
-    envelope:    { attack: 0.03, decay: 0.18, sustain: 0.75, release: 0.55 },
-    filter:      { type: 'lowpass', frequency: 1500, Q: 1.8 },
-    filterEnvelope: { attack: 0.02, decay: 0.4, sustain: 0.5, release: 0.8, baseFrequency: 220, octaves: 2.5 },
-    portamento:  0.12
-  }).toDestination();
-  tromboneSynth.volume.value = -3;
-  toneReady = true;
+  try {
+    await Tone.start();
+    verb = new Tone.Freeverb({ roomSize: 0.74, dampening: 2800 });
+    verb.wet.value = 0.24;
+    verb.toDestination();
+    fxBus = new Tone.Filter(5600, 'lowpass').connect(verb);
+    bloopSyn = new Tone.MembraneSynth({
+      pitchDecay: 0.07, octaves: 3.2, oscillator: { type: 'sine' },
+      envelope: { attack: 0.001, decay: 0.16, sustain: 0, release: 0.06 }
+    }).connect(fxBus);
+    bloopSyn.volume.value = -9;
+    pluckSyn = new Tone.PolySynth(Tone.FMSynth, {
+      harmonicity: 3.01, modulationIndex: 9, oscillator: { type: 'sine' },
+      envelope: { attack: 0.002, decay: 0.32, sustain: 0, release: 0.35 },
+      modulation: { type: 'sine' },
+      modulationEnvelope: { attack: 0.002, decay: 0.12, sustain: 0, release: 0.1 }
+    }).connect(fxBus);
+    pluckSyn.volume.value = -13;
+    bellSyn = new Tone.PolySynth(Tone.FMSynth, {
+      harmonicity: 7.9, modulationIndex: 14, oscillator: { type: 'sine' },
+      envelope: { attack: 0.001, decay: 0.9, sustain: 0, release: 1.1 },
+      modulation: { type: 'sine' },
+      modulationEnvelope: { attack: 0.001, decay: 0.4, sustain: 0, release: 0.4 }
+    }).connect(fxBus);
+    bellSyn.volume.value = -17;
+    swellSyn = new Tone.MonoSynth({
+      oscillator: { type: 'sine' }, portamento: 0.5,
+      envelope: { attack: 0.25, decay: 0.3, sustain: 0.8, release: 1.4 },
+      filter: { type: 'lowpass', frequency: 900 },
+      filterEnvelope: { attack: 0.3, decay: 0.5, sustain: 0.6, release: 1, baseFrequency: 200, octaves: 2 }
+    }).connect(fxBus);
+    swellSyn.volume.value = -10;
+    noiseFilt = new Tone.Filter(600, 'bandpass');
+    noiseFilt.Q.value = 1.4;
+    noiseEnv = new Tone.AmplitudeEnvelope({ attack: 0.02, decay: 0.2, sustain: 0.3, release: 0.25 });
+    noiseSrc = new Tone.Noise('pink');
+    noiseSrc.chain(noiseFilt, noiseEnv, fxBus);
+    noiseSrc.volume.value = -14;
+    noiseSrc.start();
+    // Death sound: classic sad trombone (sawtooth + lowpass + portamento slide)
+    tromboneSynth = new Tone.MonoSynth({
+      oscillator: { type: 'sawtooth' },
+      envelope:    { attack: 0.03, decay: 0.18, sustain: 0.75, release: 0.55 },
+      filter:      { type: 'lowpass', frequency: 1500, Q: 1.8 },
+      filterEnvelope: { attack: 0.02, decay: 0.4, sustain: 0.5, release: 0.8, baseFrequency: 220, octaves: 2.5 },
+      portamento:  0.12
+    }).toDestination();
+    tromboneSynth.volume.value = -6;
+    toneReady = true;
+  } catch(e){ console.warn('sound init failed', e); }
 }
+const PENTA = ['C','D','E','G','A'];
+function pentaNote(step){ step = Math.max(0, step); return PENTA[step % 5] + (4 + Math.floor(step / 5)); }
+function whoosh(from, to, len, vol){
+  const t = Tone.now();
+  noiseSrc.volume.setValueAtTime(vol, t);
+  noiseFilt.frequency.cancelScheduledValues(t);
+  noiseFilt.frequency.setValueAtTime(from, t);
+  noiseFilt.frequency.exponentialRampToValueAtTime(to, t + len);
+  noiseEnv.triggerAttackRelease(len * 0.7, t);
+}
+function sfxOK(){ return soundOn && toneReady; }
 const SFX = {
-  dive(){ if(!soundOn||!toneReady) return; synthMain.triggerAttackRelease('A4','16n'); },
-  pass(combo){ if(!soundOn||!toneReady) return;
-    const notes = ['C5','E5','G5','C6','E6','G6'];
-    const note = notes[Math.min(combo,5)];
-    synthFX.triggerAttackRelease(note,'8n');
-  },
-  combo(){ if(!soundOn||!toneReady) return;
-    ['C5','E5','G5','C6'].forEach((n,i)=>synthFX.triggerAttackRelease(n,'16n', Tone.now()+i*.05));
-  },
-  pearl(){ if(!soundOn||!toneReady) return;
-    // Triumphant arpeggio — collect chime with sustain on top
+  dive(){ if(!sfxOK()) return; try {
+    const n = ['D5','E5','F#5','G5'][Math.floor(Math.random()*4)];
+    bloopSyn.triggerAttackRelease(n, '32n');
+  } catch{} },
+  pass(combo){ if(!sfxOK()) return; try {
     const t = Tone.now();
-    synthFX.triggerAttackRelease('C6','16n', t);
-    synthFX.triggerAttackRelease('E6','16n', t + 0.04);
-    synthFX.triggerAttackRelease('G6','16n', t + 0.08);
-    synthFX.triggerAttackRelease('C7','4n',  t + 0.12);
-  },
-  hit(){ if(!soundOn||!toneReady||!tromboneSynth) return;
-    // Classic sad-trombone "WAH-wah-wah-wah-waaaah" — pitch slides between every note
-    // thanks to MonoSynth's portamento. Sawtooth + lowpass = brassy trombone tone.
+    const step = Math.min(combo + 2, 16);
+    pluckSyn.triggerAttackRelease(pentaNote(step), '16n', t);
+    if(combo >= 6) pluckSyn.triggerAttackRelease(pentaNote(step + 2), '16n', t + 0.06);
+    if(combo >= 10) bellSyn.triggerAttackRelease(pentaNote(step + 5), '16n', t + 0.1);
+  } catch{} },
+  combo(level){ if(!sfxOK()) return; try {
     const t = Tone.now();
-    tromboneSynth.triggerAttack('G4', t);
-    tromboneSynth.setNote('E4',  t + 0.20);
-    tromboneSynth.setNote('C4',  t + 0.40);
-    tromboneSynth.setNote('A3',  t + 0.60);
-    tromboneSynth.setNote('F3',  t + 0.90);  // final low note — sustains for that "deflated" sigh
+    const base = 5 + level * 2;
+    [0,1,2,3,5].forEach((d,i) => pluckSyn.triggerAttackRelease(pentaNote(base + d), '16n', t + i*0.055));
+    bellSyn.triggerAttackRelease(pentaNote(base + 7), '8n', t + 0.3);
+  } catch{} },
+  close(){ if(!sfxOK()) return; try {
+    whoosh(2400, 500, 0.22, -16);
+    bellSyn.triggerAttackRelease('A6', '32n', Tone.now() + 0.05);
+  } catch{} },
+  pearl(){ if(!sfxOK()) return; try {
+    const t = Tone.now();
+    ['C6','E6','G6'].forEach((n,i) => bellSyn.triggerAttackRelease(n, '8n', t + i*0.045));
+    bellSyn.triggerAttackRelease('C7', '4n', t + 0.14);
+    whoosh(300, 4200, 0.45, -12);
+  } catch{} },
+  zone(){ if(!sfxOK()) return; try {
+    const t = Tone.now();
+    swellSyn.triggerAttack('C3', t);
+    swellSyn.setNote('G3', t + 0.4);
+    swellSyn.triggerRelease(t + 1.1);
+    ['G5','C6','E6','G6'].forEach((n,i) => bellSyn.triggerAttackRelease(n, '8n', t + 0.35 + i*0.09));
+  } catch{} },
+  newBest(){ if(!sfxOK()) return; try {
+    const t = Tone.now();
+    ['C5','E5','G5','C6','E6','G6'].forEach((n,i) => pluckSyn.triggerAttackRelease(n, '16n', t + i*0.06));
+    bellSyn.triggerAttackRelease(['C6','E6','G6'], '2n', t + 0.4);
+  } catch{} },
+  unlock(){ if(!sfxOK()) return; try {
+    const t = Tone.now();
+    ['E6','G6','B6','E7'].forEach((n,i) => bellSyn.triggerAttackRelease(n, '8n', t + i*0.08));
+  } catch{} },
+  hit(){ if(!sfxOK() || !tromboneSynth) return; try {
+    const t = Tone.now();
+    bloopSyn.triggerAttackRelease('C3', '16n', t);
+    tromboneSynth.triggerAttack('G4', t + 0.05);
+    tromboneSynth.setNote('E4',  t + 0.25);
+    tromboneSynth.setNote('C4',  t + 0.45);
+    tromboneSynth.setNote('A3',  t + 0.65);
+    tromboneSynth.setNote('F3',  t + 0.95);
     tromboneSynth.triggerRelease(t + 1.45);
-  },
-  end(){ if(!soundOn||!toneReady) return;
-    ['G4','E4','C4','A3'].forEach((n,i)=>synthMain.triggerAttackRelease(n,'8n', Tone.now()+i*.12));
-  },
+  } catch{} },
 };
+function buzz(ms){ try { if(navigator.vibrate) navigator.vibrate(ms); } catch{} }
 
 // ===== BGM =====
 const bgm = document.getElementById('bgm');
@@ -793,7 +910,7 @@ document.getElementById('daily-btn').addEventListener('click', async () => {
 });
 document.getElementById('lb-btn').addEventListener('click', () => { show('lb-screen'); loadLeaderboard(); });
 document.getElementById('lb-back').addEventListener('click', () => { show('home-screen'); renderHome(); });
-document.getElementById('howto-btn').addEventListener('click', () => alert('How to Play\n\nThe seahorse rises naturally with buoyancy.\nTap to dive down.\nNavigate through coral gaps to score.\nPass 3 in a row → ×2 combo.\nPass 6 in a row → ×3 combo.\n\nDaily Challenge: same reef for everyone, one shot per day. Build your streak!'));
+document.getElementById('howto-btn').addEventListener('click', () => alert('How to Play\n\nThe seahorse rises naturally with buoyancy.\nTap to dive down.\nNavigate through coral gaps to score.\nPass 3 in a row → ×2 combo.\nPass 6 in a row → ×3 combo.\nSlip by a coral edge → CLOSE! +1 bonus.\nGrab a golden pearl → BOOST (safe + double points).\n\nDive deeper to reach new zones: Kelp Forest, Twilight, Midnight, the Abyss.\nBeat your best to unlock new SeaDex friends.\n\nDaily Challenge: same reef for everyone, one shot per day. Build your streak!'));
 
 // ===== SeaDex =====
 let _pendingChar = 'seahorse';
@@ -811,13 +928,20 @@ function renderSeadex(){
   if(pn) pn.textContent = sel.name;
   const ph = document.getElementById('sd-preview-hint');
   if(ph) ph.textContent = sel.hint;
+  const sub = document.querySelector('.sd-sub');
+  if(sub){
+    const got = CHARACTERS.filter(isUnlocked).length;
+    sub.textContent = `Pick a friend to dive with · ${got}/${CHARACTERS.length} unlocked`;
+  }
   // Grid
   const grid = document.getElementById('sd-grid');
   grid.innerHTML = CHARACTERS.map(c => {
     const isSel = c.id === _pendingChar ? ' selected' : '';
+    const locked = !isUnlocked(c);
     const badge = c.id === _pendingChar ? '<div class="sd-badge">PICK</div>' : '';
-    return `<button class="sd-card${isSel}" data-id="${c.id}" type="button">
-      ${badge}<div class="sd-vis">${charIconHTML(c)}</div><div class="sd-name">${c.name}</div></button>`;
+    const lock = locked ? `<div class="sd-lock">🔒 Best ${c.unlock}</div>` : '';
+    return `<button class="sd-card${isSel}${locked ? ' locked' : ''}" data-id="${c.id}" type="button">
+      ${badge}${lock}<div class="sd-vis">${charIconHTML(c)}</div><div class="sd-name">${c.name}</div></button>`;
   }).join('');
   // Attach click handlers
   grid.querySelectorAll('.sd-card').forEach(btn => {
@@ -825,7 +949,13 @@ function renderSeadex(){
   });
 }
 function pickCharacter(id){
-  if(!CHARACTERS.find(c => c.id === id)) return;
+  const c = CHARACTERS.find(x => x.id === id);
+  if(!c) return;
+  if(!isUnlocked(c)){
+    const need = c.unlock - ((player && player.best_score) || 0);
+    showToast(`🔒 Score ${c.unlock} in one run to unlock ${c.name} (${need} to go)`);
+    return;
+  }
   _pendingChar = id;
   renderSeadex();
 }
@@ -854,16 +984,21 @@ const G = {
   mode: 'free',
   canvas: null, ctx: null,
   W: 0, H: 0,
-  player: { x: 0, y: 0, vy: 0, r: 18, rotation: 0 },
+  player: { x: 0, y: 0, vy: 0, r: 18, rotation: 0, squash: 0 },
   obstacles: [],
   pearls: [],
   boost: { active: false, until: 0 },
-  score: 0, combo: 0, maxCombo: 0, corals: 0, gems: 0,
+  score: 0, combo: 0, maxCombo: 0, corals: 0, gems: 0, close: 0,
   scrollSpeed: 2.5,
   bubbles: [],
+  confetti: [],
   startTime: 0,
   lastFrameTime: 0,
   frameId: null,
+  dist: 0, trailTick: 0,
+  zoneIdx: 0, zonePrev: 0, zoneMixAt: 0,
+  bestAtStart: 0, beatBest: false,
+  dying: 0,
 };
 
 const TARGET_FPS = 60;
@@ -883,6 +1018,18 @@ const OBSTACLE = {
   SPACING: 240,
   MIN_GAP_Y: 90,
 };
+const SAND_H = 18;
+const CLOSE_PX = 10; // passing within this many px of a coral edge = CLOSE! bonus
+
+// Depth zones: the reef changes as your score grows (a ladder of goals in every run)
+const ZONES = [
+  { at: 0,   name: 'Sunlit Reef',   icon: '☀️', top: [93,212,224], bot: [28,118,150], coral: ['#FF8B6F','#FFB199','#FF6B5C','#C2614A'], light: 1 },
+  { at: 15,  name: 'Kelp Forest',   icon: '🌿', top: [72,196,176], bot: [18,92,98],   coral: ['#FFA94D','#FFD08A','#FF8C2E','#B4621B'], light: .8 },
+  { at: 35,  name: 'Twilight Zone', icon: '🌙', top: [66,124,196], bot: [26,38,96],   coral: ['#C77DFF','#E6BEFF','#9D4EDD','#5A189A'], light: .5 },
+  { at: 60,  name: 'Midnight Zone', icon: '✨', top: [26,48,104],  bot: [6,12,38],    coral: ['#3DDCFF','#A8F3FF','#00B4D8','#03607B'], light: .2, glow: true },
+  { at: 100, name: 'The Abyss',     icon: '🌌', top: [14,18,48],   bot: [2,3,12],     coral: ['#FF4FD8','#FFA3EE','#E500B8','#6A0057'], light: .05, glow: true },
+];
+function zoneIndexFor(score){ let z = 0; for(let i = 0; i < ZONES.length; i++) if(score >= ZONES[i].at) z = i; return z; }
 
 // Dynamic vertical-delta limit so gates are always reachable as speed scales up.
 // At base speed 2.5: 150 (varied, interesting). At max speed 4.0: 95 (tight but possible).
@@ -893,40 +1040,165 @@ function getMaxDelta(){
 
 function setupCanvas(){
   const canvas = document.getElementById('game-canvas');
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
   const rect = document.getElementById('game-screen').getBoundingClientRect();
   G.W = rect.width;
   G.H = rect.height;
+  G.dpr = dpr;
   canvas.width = G.W * dpr;
   canvas.height = G.H * dpr;
   canvas.style.width = G.W + 'px';
   canvas.style.height = G.H + 'px';
   G.canvas = canvas;
   G.ctx = canvas.getContext('2d');
-  G.ctx.scale(dpr, dpr);
+  G.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+// ===== Scene: painted once into offscreen canvases, then just copied every frame (fast on phones) =====
+const SCENE = { builtFor: '', reef: null, kelp: null, sand: null, pillars: [], caps: [], plankton: [] };
+function mkLayer(w, h){
+  const c = document.createElement('canvas');
+  const dpr = G.dpr || 1;
+  c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
+  const x = c.getContext('2d');
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c._w = w; c._h = h;
+  return [c, x];
+}
+function seeded(n){ let s = n >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function buildScene(){
+  const key = G.W + 'x' + G.H + '@' + G.dpr;
+  if(SCENE.builtFor === key) return;
+  SCENE.builtFor = key;
+  const R = seeded(7);
+
+  // Far reef silhouettes (slow parallax)
+  { const W = 520, H = 170; const [c, x] = mkLayer(W, H);
+    x.fillStyle = 'rgba(8,30,58,.30)';
+    x.beginPath(); x.moveTo(0, H);
+    for(let px = 0; px <= W; px += 26){ x.lineTo(px, H - 40 - Math.sin(px / 60) * 18 - R() * 26); }
+    x.lineTo(W, H); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(8,30,58,.22)';
+    for(let i = 0; i < 6; i++){ // coral fans
+      const fx = 30 + i * 85 + R() * 30, fy = H - 46, fr = 24 + R() * 22;
+      x.beginPath(); x.ellipse(fx, fy - fr * .6, fr * .8, fr, 0, Math.PI, 0); x.fill();
+      x.fillRect(fx - 2, fy - 6, 4, 26);
+    }
+    SCENE.reef = c; }
+
+  // Kelp forest strands (mid parallax, swaying)
+  { const W = 380, H = G.H; const [c, x] = mkLayer(W, H);
+    for(let k = 0; k < 6; k++){
+      const bx = 20 + k * 62 + R() * 30, tall = H * (0.35 + R() * 0.4);
+      x.strokeStyle = `rgba(14,${80 + Math.floor(R()*40)},70,.22)`;
+      x.lineWidth = 7 + R() * 6; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(bx, H);
+      for(let y = 0; y <= tall; y += 12){ x.lineTo(bx + Math.sin(y / 34 + k) * 10, H - y); }
+      x.stroke();
+      x.fillStyle = 'rgba(20,110,80,.19)';
+      for(let y = 40; y < tall; y += 34){ // leaves
+        const lx = bx + Math.sin(y / 34 + k) * 10, side = (y / 34) % 2 < 1 ? 1 : -1;
+        x.beginPath(); x.ellipse(lx + side * 10, H - y, 12, 5, side * -0.6, 0, Math.PI * 2); x.fill();
+      }
+    }
+    SCENE.kelp = c; }
+
+  // Sand floor tile
+  { const W = 240, H = SAND_H + 8; const [c, x] = mkLayer(W, H);
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#F6DDA8'); g.addColorStop(1, '#D4AE6E');
+    x.fillStyle = g; x.beginPath(); x.moveTo(0, 8);
+    for(let px = 0; px <= W; px += 20) x.quadraticCurveTo(px + 10, 3 + R() * 5, px + 20, 8);
+    x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(160,110,50,.25)';
+    for(let i = 0; i < 26; i++){ x.beginPath(); x.arc(R() * W, 10 + R() * (H - 12), 1 + R() * 1.4, 0, 7); x.fill(); }
+    x.font = '11px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';
+    x.fillText('🐚', 60, H - 4); x.fillText('⭐', 170, H - 3);
+    SCENE.sand = c; }
+
+  // Coral pillar textures per zone (body + rim cap)
+  SCENE.pillars = []; SCENE.caps = [];
+  const PW = OBSTACLE.WIDTH, PAD = 8, SW = PW + PAD * 2, SH = G.H + 40;
+  ZONES.forEach((z, zi) => {
+    const [dark, light, rim, line] = z.coral;
+    const [c, x] = mkLayer(SW, SH);
+    const body = () => {
+      x.beginPath(); x.roundRect(PAD + 4, 0, PW - 8, SH, 12);
+      for(let y = 18; y < SH; y += 30){ // knobby edges
+        x.moveTo(PAD + 6, y); x.arc(PAD + 5, y, 6 + (y % 7), Math.PI * .5, Math.PI * 1.5);
+        x.moveTo(PAD + PW - 6, y + 14); x.arc(PAD + PW - 5, y + 14, 5 + (y % 5), -Math.PI * .5, Math.PI * .5);
+      }
+    };
+    if(z.glow){ x.save(); x.shadowColor = light; x.shadowBlur = 16; x.fillStyle = dark; body(); x.fill(); x.restore(); }
+    const g = x.createLinearGradient(PAD, 0, PAD + PW, 0);
+    g.addColorStop(0, dark); g.addColorStop(.45, light); g.addColorStop(1, dark);
+    x.fillStyle = g; body(); x.fill();
+    x.strokeStyle = line; x.lineWidth = 2; x.beginPath(); x.roundRect(PAD + 4, 0, PW - 8, SH, 12); x.stroke();
+    // polyps
+    const RR = seeded(100 + zi);
+    for(let y = 10; y < SH; y += 14){
+      const px = PAD + 14 + RR() * (PW - 28);
+      x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); x.arc(px, y, 2.6 + RR() * 2, 0, 7); x.fill();
+      x.fillStyle = z.glow ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.14)';
+      x.beginPath(); x.arc(px + .6, y - .6, 1.1, 0, 7); x.fill();
+    }
+    // soft highlight stripe
+    x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(PAD + 16, 0, 6, SH);
+    SCENE.pillars[zi] = c;
+
+    // rim cap with anemone tips
+    const [cc, cx] = mkLayer(SW, 30);
+    if(z.glow){ cx.shadowColor = light; cx.shadowBlur = 12; }
+    cx.fillStyle = rim; cx.beginPath(); cx.roundRect(PAD, 7, PW, 16, 8); cx.fill();
+    cx.shadowBlur = 0;
+    cx.strokeStyle = line; cx.lineWidth = 2; cx.stroke();
+    for(let i = 0; i < 5; i++){
+      const tx = PAD + 9 + i * ((PW - 18) / 4);
+      cx.fillStyle = light; cx.beginPath(); cx.arc(tx, 15, 4.2, 0, 7); cx.fill();
+      cx.fillStyle = z.glow ? '#FFFFFF' : 'rgba(255,255,255,.7)'; cx.beginPath(); cx.arc(tx, 15, 1.7, 0, 7); cx.fill();
+    }
+    SCENE.caps[zi] = cc;
+  });
+
+  // Drifting plankton specks
+  SCENE.plankton = [];
+  for(let i = 0; i < 46; i++){
+    SCENE.plankton.push({ x: Math.random() * G.W, y: Math.random() * G.H, r: .6 + Math.random() * 1.8,
+      v: .15 + Math.random() * .5, ph: Math.random() * 6.28, a: .25 + Math.random() * .5 });
+  }
 }
 
 function startGame(mode){
   G.mode = mode;
   if(mode === 'daily') setDailyRng(); else setFreeRng();
   setupCanvas();
+  buildScene();
   G.player.x = G.W * 0.28;
   G.player.y = G.H * 0.5;
   G.player.vy = -1;
   G.player.rotation = 0;
+  G.player.squash = 0;
   G.obstacles = [];
   G.pearls = [];
   G.bubbles = [];
+  G.confetti = [];
   G.boost = { active: false, until: 0 };
-  G.score = 0; G.combo = 0; G.maxCombo = 0; G.corals = 0; G.gems = 0;
+  G.score = 0; G.combo = 0; G.maxCombo = 0; G.corals = 0; G.gems = 0; G.close = 0;
   G.scrollSpeed = 2.5;
+  G.dist = 0; G.trailTick = 0;
+  G.zoneIdx = 0; G.zonePrev = 0; G.zoneMixAt = 0;
+  G.bestAtStart = (player && player.best_score) || 0;
+  G.beatBest = false;
+  G.dying = 0;
   G.active = true;
   G.started = false;
   G.startTime = 0;
   G.lastFrameTime = 0;
+  if(bgm) bgm.playbackRate = 1;
   document.getElementById('game-score').textContent = '0';
   document.getElementById('game-combo').textContent = '×1';
   document.getElementById('combo-card').classList.add('idle');
+  document.getElementById('score-card').classList.remove('beat-best', 'close-to-best');
+  updateBestHud();
   document.getElementById('game-overlay').classList.remove('hidden');
   document.getElementById('game-overlay-sub').textContent =
     mode === 'daily' ? 'Daily Challenge · Same reef for all' : 'Avoid the corals · Pass to score';
@@ -944,13 +1216,14 @@ function dive(){
     playBGM();
   }
   G.player.vy = PHYSICS.DIVE_IMPULSE;
+  G.player.squash = 1;
   SFX.dive();
   // bubble effect
-  for(let i=0;i<5;i++){
+  for(let i=0;i<6;i++){
     G.bubbles.push({
       x: G.player.x - 8 - Math.random()*8,
       y: G.player.y + Math.random()*8 - 4,
-      r: 2 + Math.random()*3,
+      r: 2 + Math.random()*3.5,
       vx: -1.5 - Math.random()*1.5,
       vy: -0.3 + Math.random()*0.6,
       life: 1.0,
@@ -965,7 +1238,14 @@ document.getElementById('game-canvas').addEventListener('pointerdown', e => {
 
 // Spacebar for desktop play — only when the game screen is active
 document.addEventListener('keydown', e => {
-  if(e.code === 'Space' && document.getElementById('game-screen').classList.contains('active')){
+  if(e.code !== 'Space') return;
+  const res = document.getElementById('result-modal');
+  if(!res.classList.contains('hidden')){ // quick "one more" from the result card
+    const rb = document.getElementById('replay-btn');
+    if(rb.style.display !== 'none'){ e.preventDefault(); rb.click(); }
+    return;
+  }
+  if(document.getElementById('game-screen').classList.contains('active')){
     e.preventDefault();
     dive();
   }
@@ -1000,6 +1280,8 @@ function spawnObstacle(x){
     gap: OBSTACLE.GAP,
     width: OBSTACLE.WIDTH,
     passed: false,
+    minClear: 999,
+    zone: zoneIndexFor(G.score),
   });
 
   // Spawn a pearl in the gap (45% chance) — skill reward for precise threading.
@@ -1017,15 +1299,78 @@ function spawnObstacle(x){
 }
 
 function gameOver(){
+  if(!G.active) return;
   G.active = false;
+  G.dying = performance.now();
   SFX.hit();
+  buzz(60);
   pauseBGM();
-  cancelAnimationFrame(G.frameId);
-  setTimeout(() => endGame(), 600);
+  // splash of bubbles where we hit
+  for(let i = 0; i < 22; i++){
+    G.bubbles.push({ x: G.player.x, y: G.player.y, r: 2 + Math.random() * 4,
+      vx: -4 + Math.random() * 8, vy: -4 + Math.random() * 5, life: 1.2 });
+  }
+}
+
+function updateBestHud(){
+  const best = G.bestAtStart;
+  const card = document.getElementById('score-card');
+  const lbl = document.getElementById('hud-bestlbl');
+  const fill = document.getElementById('hud-bestfill');
+  if(G.beatBest){ lbl.textContent = '🎉 NEW BEST!'; return; }
+  if(best <= 0){ lbl.textContent = 'FIRST DIVE'; fill.style.width = Math.min(100, G.score * 10) + '%'; return; }
+  lbl.textContent = `BEST ${best}`;
+  fill.style.width = Math.min(100, (G.score / best) * 100) + '%';
+  card.classList.toggle('close-to-best', best - G.score <= 5 && G.score > 0);
+}
+
+// Called after every score change: HUD, new best moment, depth zones
+function afterScore(){
+  const el = document.getElementById('game-score');
+  el.textContent = G.score;
+  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  if(!G.beatBest && G.bestAtStart > 0 && G.score > G.bestAtStart){
+    G.beatBest = true;
+    const card = document.getElementById('score-card');
+    card.classList.remove('close-to-best'); card.classList.add('beat-best');
+    spawnComboPopup('🎉 NEW BEST!', 'gold');
+    SFX.newBest(); buzz(30);
+    burstConfetti();
+  }
+  updateBestHud();
+  const zi = zoneIndexFor(G.score);
+  if(zi > G.zoneIdx){
+    G.zonePrev = G.zoneIdx; G.zoneIdx = zi; G.zoneMixAt = performance.now();
+    const z = ZONES[zi];
+    document.getElementById('zb-sub').textContent = `ZONE ${zi + 1} · ${z.at}+`;
+    document.getElementById('zb-name').textContent = `${z.icon} ${z.name}`;
+    const b = document.getElementById('zone-banner');
+    b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+    SFX.zone();
+    if(bgm) bgm.playbackRate = Math.min(1.12, 1 + zi * 0.03); // music picks up a little deeper down
+  }
+}
+function burstConfetti(){
+  const cols = ['#FFD24A','#FF8B6F','#5DD4E0','#FF7BAC','#B8F2A0','#FFFFFF'];
+  for(let i = 0; i < 60; i++){
+    G.confetti.push({ x: G.W * (.2 + Math.random() * .6), y: -10 - Math.random() * 60,
+      vx: -1.2 + Math.random() * 2.4, vy: 1.5 + Math.random() * 2.5, rot: Math.random() * 6, vr: -.2 + Math.random() * .4,
+      w: 5 + Math.random() * 5, h: 3 + Math.random() * 3, c: cols[i % cols.length], life: 1 });
+  }
 }
 
 function update(dt){
-  if(!G.started) return;
+  const now = performance.now();
+  // ambient motion even before the first tap
+  for(const p of SCENE.plankton){
+    p.x -= (p.v + (G.started ? G.scrollSpeed * 0.18 : 0.2)) * dt;
+    p.ph += 0.02 * dt; p.y += Math.sin(p.ph) * 0.15 * dt;
+    if(p.x < -4){ p.x = G.W + 4; p.y = Math.random() * G.H; }
+  }
+  for(const c of G.confetti){ c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt; c.vx *= .99; if(c.y > G.H * .7) c.life -= .03 * dt; }
+  G.confetti = G.confetti.filter(c => c.life > 0 && c.y < G.H + 20);
+  G.player.squash = Math.max(0, G.player.squash - 0.09 * dt);
+  if(!G.started){ G.dist += 0.4 * dt; return; }
 
   // Player physics
   G.player.vy += (PHYSICS.BUOYANCY + PHYSICS.GRAVITY) * dt;
@@ -1052,10 +1397,25 @@ function update(dt){
 
   // Effective scroll speed — 1.3× during boost for the "thrust" feeling
   const spd = G.boost.active ? G.scrollSpeed * 1.3 : G.scrollSpeed;
+  G.dist += spd * dt;
+
+  // little trail of bubbles while swimming
+  G.trailTick += dt;
+  if(G.trailTick > (G.boost.active ? 2 : 7)){
+    G.trailTick = 0;
+    G.bubbles.push({ x: G.player.x - 14, y: G.player.y + (Math.random() - .5) * 8, r: 1.4 + Math.random() * 2,
+      vx: -1 - Math.random(), vy: -0.4 - Math.random() * .4, life: .8, gold: G.boost.active });
+  }
 
   // Move obstacles
+  const px = G.player.x, py = G.player.y, pr = G.player.r;
   for(const ob of G.obstacles){
     ob.x -= spd * dt;
+    // how close did we slip past the edges? (for the CLOSE! bonus)
+    if(ob.x < px + pr && ob.x + ob.width > px - pr){
+      const clear = Math.min(py - pr - ob.gapY, ob.gapY + ob.gap - (py + pr));
+      if(clear < ob.minClear) ob.minClear = clear;
+    }
     // Score when passed
     if(!ob.passed && ob.x + ob.width < G.player.x){
       ob.passed = true;
@@ -1068,20 +1428,29 @@ function update(dt){
       const gain = mult * boostMult;
       G.score += gain;
       SFX.pass(G.combo);
-      document.getElementById('game-score').textContent = G.score;
       document.getElementById('game-combo').textContent = '×' + mult;
       const comboCard = document.getElementById('combo-card');
       if(mult > 1) comboCard.classList.remove('idle');
       else comboCard.classList.add('idle');
+      const isClose = !G.boost.active && ob.minClear >= 0 && ob.minClear < CLOSE_PX;
       // popup at player position
-      if(G.combo === 3 || G.combo === 6 || G.combo === 10){
-        spawnComboPopup(`COMBO ×${mult}!`);
-        SFX.combo();
+      if(G.combo === 3 || G.combo === 6 || G.combo === 10 || (G.combo > 10 && G.combo % 10 === 0)){
+        spawnComboPopup(G.combo >= 10 ? `🔥 ${G.combo} STREAK!` : `COMBO ×${mult}!`);
+        SFX.combo(Math.min(3, Math.floor(G.combo / 3)));
+      } else if(isClose){
+        // handled below
       } else if(boostMult > 1){
         spawnComboPopup(`+${gain} ⚡`);
       } else if(mult > 1){
         spawnComboPopup(`+${gain}`);
       }
+      if(isClose){
+        G.close++;
+        G.score += 1;
+        spawnComboPopup('😮 CLOSE! +1', 'close');
+        SFX.close();
+      }
+      afterScore();
     }
     // Collision (skipped during boost — invincibility window)
     if(!G.boost.active && ob.x < G.player.x + G.player.r && ob.x + ob.width > G.player.x - G.player.r){
@@ -1093,7 +1462,7 @@ function update(dt){
   }
 
   // Remove off-screen
-  G.obstacles = G.obstacles.filter(o => o.x > -OBSTACLE.WIDTH);
+  G.obstacles = G.obstacles.filter(o => o.x > -OBSTACLE.WIDTH - 10);
 
   // Move pearls + check collection
   for(const p of G.pearls){
@@ -1108,18 +1477,18 @@ function update(dt){
         G.gems++;
         // Activate BOOST mode — 1.5s of invincibility + 1.3x speed + 2x score per gate
         G.boost.active = true;
-        G.boost.until = performance.now() + 1500;
+        G.boost.until = now + 1500;
         SFX.pearl();
-        document.getElementById('game-score').textContent = G.score;
-        spawnComboPopup('💎 BOOST!');
+        spawnComboPopup('💎 BOOST!', 'gold');
+        afterScore();
         // Burst of golden bubbles for visual feedback
-        for(let i = 0; i < 12; i++){
+        for(let i = 0; i < 16; i++){
           G.bubbles.push({
             x: p.x, y: p.y,
             r: 2 + Math.random() * 3,
             vx: -3 + Math.random() * 6,
             vy: -3 + Math.random() * 4,
-            life: 1.0,
+            life: 1.0, gold: true,
           });
         }
       }
@@ -1128,11 +1497,18 @@ function update(dt){
   G.pearls = G.pearls.filter(p => p.x > -30 && !p.collected);
 
   // Boost expiry
-  if(G.boost.active && performance.now() > G.boost.until){
+  if(G.boost.active && now > G.boost.until){
     G.boost.active = false;
   }
 
-  // Update bubbles
+  updateBubbles(dt);
+
+  // Speed up over time
+  if(G.score > 0 && G.score % 15 === 0){
+    G.scrollSpeed = Math.min(4.0, 2.5 + G.score * 0.022);
+  }
+}
+function updateBubbles(dt){
   for(const b of G.bubbles){
     b.x += b.vx * dt;
     b.y += b.vy * dt;
@@ -1140,181 +1516,202 @@ function update(dt){
     b.life -= 0.02 * dt;
   }
   G.bubbles = G.bubbles.filter(b => b.life > 0);
-
-  // Speed up over time
-  if(G.score > 0 && G.score % 15 === 0){
-    G.scrollSpeed = Math.min(4.0, 2.5 + G.score * 0.022);
-  }
 }
 
-function spawnComboPopup(text){
+function spawnComboPopup(text, kind){
   const el = document.createElement('div');
-  el.className = 'combo-popup';
+  el.className = 'combo-popup' + (kind ? ' ' + kind : '');
   el.textContent = text;
-  el.style.left = (G.player.x + 30) + 'px';
-  el.style.top = (G.player.y - 20) + 'px';
+  el.style.left = Math.min(G.W - 150, G.player.x + 30) + 'px';
+  el.style.top = (G.player.y - 20 - (kind === 'close' ? 26 : 0)) + 'px';
   document.getElementById('game-screen').appendChild(el);
   setTimeout(() => el.remove(), 1000);
 }
 
-function render(){
+function mixColor(a, b, k){ return a.map((v, i) => Math.round(v + (b[i] - v) * k)); }
+function render(now){
   const ctx = G.ctx;
-  // Background gradient (depth-based — gets darker as score increases)
-  const depth = Math.min(1, G.score / 50);
-  const bgTop = `rgb(${Math.floor(93 - depth*60)}, ${Math.floor(212 - depth*100)}, ${Math.floor(224 - depth*100)})`;
-  const bgBot = `rgb(${Math.floor(31 - depth*15)}, ${Math.floor(64 - depth*30)}, ${Math.floor(104 - depth*30)})`;
-  const grad = ctx.createLinearGradient(0, 0, 0, G.H);
-  grad.addColorStop(0, bgTop);
-  grad.addColorStop(1, bgBot);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, G.W, G.H);
+  const W = G.W, H = G.H;
+  const A = ZONES[G.zonePrev], B = ZONES[G.zoneIdx];
+  const k = G.zoneMixAt ? Math.min(1, (now - G.zoneMixAt) / 1800) : 1;
+  const top = mixColor(A.top, B.top, k), bot = mixColor(A.bot, B.bot, k);
+  const light = A.light + (B.light - A.light) * k;
 
-  // Light rays from top
   ctx.save();
-  ctx.globalAlpha = 0.08;
-  for(let i=0;i<3;i++){
-    const x = G.W * (0.2 + i*0.3);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x - 40, G.H);
-    ctx.lineTo(x + 40, G.H);
-    ctx.closePath();
-    ctx.fill();
+  if(G.dying){ // impact shake
+    const e = (now - G.dying) / 400, mag = Math.max(0, 9 * (1 - e));
+    ctx.translate((Math.random() - .5) * mag, (Math.random() - .5) * mag);
   }
-  ctx.restore();
+
+  // Water gradient (darker in deeper zones)
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, `rgb(${top})`);
+  grad.addColorStop(1, `rgb(${bot})`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(-10, -10, W + 20, H + 20);
+
+  // Sun rays that shimmer (fade out as it gets deep)
+  if(light > 0.06){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for(let i = 0; i < 4; i++){
+      const a = (0.045 + 0.035 * Math.sin(now * 0.0011 + i * 1.9)) * light;
+      const x = W * (0.12 + i * 0.27) + Math.sin(now * 0.0004 + i) * 24;
+      const rg = ctx.createLinearGradient(0, 0, 0, H * .85);
+      rg.addColorStop(0, `rgba(255,255,255,${a * 2})`); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.moveTo(x - 14, 0); ctx.lineTo(x + 14, 0);
+      ctx.lineTo(x + 70, H * .85); ctx.lineTo(x - 40, H * .85); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Far reef (slow parallax) and kelp (mid parallax, swaying)
+  const reef = SCENE.reef, kelp = SCENE.kelp;
+  if(reef){
+    const off = (G.dist * 0.15) % reef._w;
+    for(let x = -off; x < W; x += reef._w) ctx.drawImage(reef, x, H - reef._h - SAND_H + 6, reef._w, reef._h);
+  }
+  if(kelp){
+    const off = (G.dist * 0.4) % kelp._w;
+    const sway = Math.sin(now * 0.0012) * 5;
+    for(let x = -off; x < W; x += kelp._w) ctx.drawImage(kelp, x + sway, 0, kelp._w, kelp._h);
+  }
+
+  // Plankton specks
+  ctx.fillStyle = B.glow ? '#BFF6FF' : '#FFFFFF';
+  for(const p of SCENE.plankton){
+    ctx.globalAlpha = p.a * (B.glow ? 0.9 : 0.5);
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 
   // Obstacles (coral pillars)
   for(const ob of G.obstacles) drawCoral(ob);
+
+  // Sand floor over the coral bases
+  if(SCENE.sand){
+    const sd = SCENE.sand, off = G.dist % sd._w;
+    for(let x = -off; x < W; x += sd._w) ctx.drawImage(sd, x, H - sd._h, sd._w, sd._h);
+  }
 
   // Pearls (skill reward items)
   for(const p of G.pearls){
     if(p.collected) continue;
     ctx.save();
     ctx.translate(p.x, p.y);
-    const pulse = 1 + Math.sin(p.phase) * 0.18;
+    const pulse = 1 + Math.sin(p.phase) * 0.16;
     ctx.scale(pulse, pulse);
-    // Outer glow
-    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, p.r * 2.2);
-    glow.addColorStop(0, 'rgba(255, 220, 80, 0.9)');
-    glow.addColorStop(0.45, 'rgba(255, 200, 100, 0.4)');
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, p.r * 2.6);
+    glow.addColorStop(0, 'rgba(255, 226, 100, 0.95)');
+    glow.addColorStop(0.4, 'rgba(255, 200, 100, 0.4)');
     glow.addColorStop(1, 'rgba(255, 200, 100, 0)');
     ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(0, 0, p.r * 2.2, 0, Math.PI*2);
-    ctx.fill();
-    // Pearl body
-    ctx.fillStyle = '#FFD24A';
-    ctx.strokeStyle = '#E89B1F';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, p.r, 0, Math.PI*2);
-    ctx.fill();
-    ctx.stroke();
-    // Highlight
-    ctx.fillStyle = '#FFFAE8';
-    ctx.beginPath();
-    ctx.arc(-p.r*0.32, -p.r*0.32, p.r * 0.45, 0, Math.PI*2);
-    ctx.fill();
-    // Tiny inner sparkle
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(p.r*0.25, p.r*0.15, p.r * 0.18, 0, Math.PI*2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, p.r * 2.6, 0, Math.PI*2); ctx.fill();
+    const body = ctx.createRadialGradient(-p.r*.35, -p.r*.35, 1, 0, 0, p.r);
+    body.addColorStop(0, '#FFFDF0'); body.addColorStop(.45, '#FFD966'); body.addColorStop(1, '#E8A11F');
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI*2); ctx.fill();
+    // rotating sparkle
+    ctx.rotate(p.phase * .5);
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    for(let i = 0; i < 4; i++){ ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -p.r * 1.9); ctx.lineTo(1.6, -p.r * 1.2); ctx.lineTo(-1.6, -p.r * 1.2); ctx.fill(); }
     ctx.restore();
   }
 
   // Bubbles
+  ctx.lineWidth = 1.5;
   for(const b of G.bubbles){
-    ctx.save();
-    ctx.globalAlpha = b.life * 0.7;
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
-    ctx.stroke();
-    ctx.restore();
+    ctx.globalAlpha = Math.min(1, b.life) * 0.75;
+    ctx.strokeStyle = b.gold ? '#FFE27A' : '#FFFFFF';
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    ctx.beginPath(); ctx.arc(b.x - b.r * .35, b.y - b.r * .35, b.r * .3, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Player
+  drawPlayer(G.player.x, G.player.y, G.player.rotation);
+
+  // Deep zones: darkness with a little light around you
+  const dark = 1 - light;
+  if(dark > 0.3){
+    const vg = ctx.createRadialGradient(G.player.x, G.player.y, 60, G.player.x, G.player.y, Math.max(W, H) * .8);
+    vg.addColorStop(0, 'rgba(0,0,10,0)');
+    vg.addColorStop(1, `rgba(0,0,10,${Math.min(.6, (dark - .3) * .9)})`);
+    ctx.fillStyle = vg;
+    ctx.fillRect(-10, -10, W + 20, H + 20);
   }
 
-  // Player (seahorse)
-  drawPlayer(G.player.x, G.player.y, G.player.rotation);
+  // Confetti (new best)
+  for(const c of G.confetti){
+    ctx.save(); ctx.globalAlpha = c.life; ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+    ctx.fillStyle = c.c; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); ctx.restore();
+  }
+
+  // Boost: golden edge glow
+  if(G.boost.active){
+    ctx.strokeStyle = `rgba(255,214,90,${0.35 + 0.2 * Math.sin(now * 0.02)})`;
+    ctx.lineWidth = 8; ctx.strokeRect(0, 0, W, H);
+  }
+  ctx.restore();
+
+  // Impact flash
+  if(G.dying){
+    const a = 0.55 * (1 - (now - G.dying) / 220);
+    if(a > 0){ ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(0, 0, W, H); }
+  }
 }
 
 function drawCoral(ob){
-  const ctx = G.ctx;
   const x = ob.x, w = ob.width;
   const topH = ob.gapY;
   const botY = ob.gapY + ob.gap;
   const botH = G.H - botY;
-
-  // Top coral pillar
-  drawCoralPillar(x, 0, w, topH, false);
-  // Bottom coral pillar
-  drawCoralPillar(x, botY, w, botH, true);
+  drawCoralPillar(x, 0, w, topH, false, ob.zone || 0);
+  drawCoralPillar(x, botY, w, botH, true, ob.zone || 0);
 }
 
-function drawCoralPillar(x, y, w, h, pointUp){
+function drawCoralPillar(x, y, w, h, pointUp, zone){
   const ctx = G.ctx;
-  // Main pillar
-  const grad = ctx.createLinearGradient(x, 0, x + w, 0);
-  grad.addColorStop(0, '#FF8B6F');
-  grad.addColorStop(0.5, '#FFB199');
-  grad.addColorStop(1, '#FF8B6F');
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.roundRect(x + 4, y, w - 8, h, 8);
-  ctx.fill();
-  // Outline
-  ctx.strokeStyle = '#C2614A';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // Cap (decorative top/bottom of pillar)
-  const capY = pointUp ? y : y + h - 14;
-  ctx.fillStyle = '#FF6B5C';
-  ctx.beginPath();
-  ctx.roundRect(x, capY, w, 14, 6);
-  ctx.fill();
-  ctx.stroke();
-
-  // Coral bumps (texture)
-  ctx.fillStyle = 'rgba(255,255,255,.18)';
-  for(let i = 0; i < Math.floor(h / 30); i++){
-    const by = pointUp ? y + 20 + i*30 : y + h - 20 - i*30;
-    ctx.beginPath();
-    ctx.arc(x + w - 12, by, 4, 0, Math.PI*2);
-    ctx.fill();
-  }
+  const spr = SCENE.pillars[zone], cap = SCENE.caps[zone];
+  if(!spr || h <= 0) return;
+  const dpr = G.dpr || 1, PAD = 8;
+  const sh = Math.min(h, spr._h);
+  const sy = pointUp ? 0 : spr._h - sh; // top pillars use the bottom of the texture so the rim lines up
+  ctx.drawImage(spr, 0, sy * dpr, spr.width, sh * dpr, x - PAD, pointUp ? y : y + h - sh, spr._w, sh);
+  if(cap) ctx.drawImage(cap, x - PAD, pointUp ? y - 7 : y + h - 23, cap._w, cap._h);
 }
 
 function drawPlayer(cx, cy, rot){
   const ctx = G.ctx;
   const c = getCurrentChar();
+  const deep = ZONES[G.zoneIdx].glow;
   ctx.save();
   ctx.translate(cx, cy);
 
-  // Soft white halo for visibility against the water gradient
-  ctx.fillStyle = 'rgba(255,255,255,0.55)';
-  ctx.beginPath();
-  ctx.arc(0, 0, 24, 0, Math.PI*2);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.3)';
-  ctx.beginPath();
-  ctx.arc(0, 0, 28, 0, Math.PI*2);
-  ctx.fill();
+  // Soft halo for visibility (a warm lantern glow in the deep zones)
+  const halo = ctx.createRadialGradient(0, 0, 8, 0, 0, deep ? 46 : 32);
+  halo.addColorStop(0, deep ? 'rgba(200,250,255,.55)' : 'rgba(255,255,255,.55)');
+  halo.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(0, 0, deep ? 46 : 32, 0, Math.PI*2); ctx.fill();
 
   // Boost trail effect (drawn behind player)
   if(G.boost && G.boost.active){
-    const trailColors = ['rgba(255,220,80,0.5)', 'rgba(255,180,80,0.3)', 'rgba(255,140,80,0.15)'];
+    const trailColors = ['rgba(255,220,80,0.55)', 'rgba(255,180,80,0.32)', 'rgba(255,140,80,0.16)'];
     trailColors.forEach((col, i) => {
       ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.arc(-6*(i+1), 0, 18 - i*3, 0, Math.PI*2);
+      ctx.arc(-8*(i+1), 0, 18 - i*3, 0, Math.PI*2);
       ctx.fill();
     });
   }
 
   ctx.rotate(rot);
+  // squash & stretch on each dive tap
+  const sq = G.player.squash;
+  ctx.scale(1 + sq * 0.22, 1 - sq * 0.16);
   // Flip horizontally so the character faces the direction of travel (right).
   // Apple emoji (🐠🐬🦈 etc.) and our seahorse PNG all face LEFT natively.
   ctx.scale(-1, 1);
@@ -1325,7 +1722,6 @@ function drawPlayer(cx, cy, rot){
       ctx.drawImage(img, -w/2, -h/2, w, h);
     }
   } else {
-    // emoji characters — 44px font with halo backdrop
     ctx.font = '44px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1335,18 +1731,31 @@ function drawPlayer(cx, cy, rot){
 }
 
 function gameLoop(timestamp){
-  if(!G.active) return;
+  if(!G.active && !G.dying) return;
   if(!G.lastFrameTime) G.lastFrameTime = timestamp;
-  const dt = Math.min((timestamp - G.lastFrameTime) / FRAME_MS, MAX_DT);
+  let dt = Math.min((timestamp - G.lastFrameTime) / FRAME_MS, MAX_DT);
   G.lastFrameTime = timestamp;
+  const now = performance.now();
+  if(G.dying){
+    // slow-motion moment after a crash, then the result card
+    updateBubbles(dt * 0.4);
+    G.player.vy = Math.min(4, G.player.vy + 0.15 * dt);
+    G.player.y = Math.min(G.H - G.player.r, G.player.y + G.player.vy * 0.4 * dt);
+    G.player.rotation = Math.min(1.6, G.player.rotation + 0.06 * dt);
+    render(now);
+    if(now - G.dying > 750){ G.dying = 0; endGame(); return; }
+    G.frameId = requestAnimationFrame(gameLoop);
+    return;
+  }
   update(dt);
-  render();
+  if(G.dying){ G.frameId = requestAnimationFrame(gameLoop); render(now); return; }
+  render(now);
   G.frameId = requestAnimationFrame(gameLoop);
 }
 
 async function endGame(){
   G.active = false;
-  SFX.end();
+  const prevBest = player.best_score || 0;
 
   const today = dailyDateStr();
   const sess = {
@@ -1358,7 +1767,7 @@ async function endGame(){
     daily_date: G.mode === 'daily' ? today : null,
   };
   const newBest = G.score > player.best_score;
-  await insertSession(sess);
+  try { await insertSession(sess); } catch(e){ console.warn('session save failed', e); }
   player.total_score = (player.total_score||0) + G.score;
   player.games_played = (player.games_played||0) + 1;
   if(newBest) player.best_score = G.score;
@@ -1386,7 +1795,7 @@ async function endGame(){
     patch.last_daily_date = player.last_daily_date;
     patch.last_daily_score = player.last_daily_score;
   }
-  await patchPlayer(player.id, patch);
+  try { await patchPlayer(player.id, patch); } catch(e){ console.warn('player save failed', e); }
 
   document.getElementById('result-score').textContent = G.score.toLocaleString();
   let bestLine = newBest ? '🎉 New high score!' : `Best: ${player.best_score.toLocaleString()}`;
@@ -1395,6 +1804,23 @@ async function endGame(){
   document.getElementById('res-combo').textContent = G.maxCombo;
   document.getElementById('res-corals').textContent = G.corals;
   document.getElementById('res-gems').textContent = G.gems || 0;
+  document.getElementById('res-close').textContent = G.close || 0;
+  document.getElementById('result-score').classList.toggle('new-best', newBest && prevBest > 0);
+  // Reasons to dive one more time
+  const extra = [];
+  const z = ZONES[G.zoneIdx];
+  extra.push(`<div class="rx-line">${z.icon} Reached <strong>${z.name}</strong>${G.zoneIdx < ZONES.length - 1 ? ` · next: ${ZONES[G.zoneIdx + 1].icon} ${ZONES[G.zoneIdx + 1].name} at ${ZONES[G.zoneIdx + 1].at}` : ''}</div>`);
+  if(!newBest && prevBest > 0 && prevBest - G.score <= Math.max(3, Math.round(prevBest * 0.15)))
+    extra.push(`<div class="rx-line hot">😩 So close! Just <strong>${prevBest - G.score + 1}</strong> more to beat your best</div>`);
+  const unlocked = CHARACTERS.filter(c => (c.unlock || 0) > prevBest && (c.unlock || 0) <= player.best_score);
+  if(unlocked.length){
+    extra.push(unlocked.map(c => `<div class="rx-line unlock">🔓 New SeaDex friend: ${c.type === 'image' ? '' : c.ico + ' '}${c.name}!</div>`).join(''));
+    setTimeout(() => SFX.unlock(), 350);
+  } else {
+    const nx = nextLocked(player.best_score);
+    if(nx) extra.push(`<div class="rx-line">🔒 Next friend: ${nx.ico} ${nx.name} at best ${nx.unlock} (${nx.unlock - player.best_score} to go)</div>`);
+  }
+  document.getElementById('result-extra').innerHTML = extra.join('');
   document.getElementById('replay-btn').style.display = G.mode === 'daily' ? 'none' : '';
   document.getElementById('result-modal').classList.remove('hidden');
 }
