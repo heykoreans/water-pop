@@ -174,6 +174,20 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
 .combo-popup.close{text-shadow:2px 2px 0 #2EA39E,-2px -2px 0 #2EA39E,2px -2px 0 #2EA39E,-2px 2px 0 #2EA39E;font-size:20px}
 .combo-popup.gold{font-size:30px;text-shadow:2px 2px 0 #E89B1F,-2px -2px 0 #E89B1F,2px -2px 0 #E89B1F,-2px 2px 0 #E89B1F}
 
+.bonk{position:absolute;z-index:17;pointer-events:none;font-weight:700;font-size:38px;color:#FFE14D;
+  letter-spacing:1px;transform:translate(-50%,-50%) rotate(-12deg);
+  text-shadow:3px 3px 0 #E8503C,-3px -3px 0 #E8503C,3px -3px 0 #E8503C,-3px 3px 0 #E8503C,0 6px 14px rgba(0,0,0,.35);
+  animation:bonkPop 1.1s cubic-bezier(.34,1.56,.64,1) forwards}
+.bonk::before{content:'';position:absolute;inset:-22px -30px;z-index:-1;
+  background:radial-gradient(circle,#FFFFFF 0 38%,rgba(255,255,255,0) 39%),
+    conic-gradient(from 0deg,#FFF 0 8deg,transparent 8deg 22deg,#FFF 22deg 30deg,transparent 30deg 45deg,#FFF 45deg 53deg,transparent 53deg 68deg,#FFF 68deg 76deg,transparent 76deg 90deg,#FFF 90deg 98deg,transparent 98deg 113deg,#FFF 113deg 121deg,transparent 121deg 135deg,#FFF 135deg 143deg,transparent 143deg 158deg,#FFF 158deg 166deg,transparent 166deg 180deg,#FFF 180deg 188deg,transparent 188deg 203deg,#FFF 203deg 211deg,transparent 211deg 225deg,#FFF 225deg 233deg,transparent 233deg 248deg,#FFF 248deg 256deg,transparent 256deg 270deg,#FFF 270deg 278deg,transparent 278deg 293deg,#FFF 293deg 301deg,transparent 301deg 315deg,#FFF 315deg 323deg,transparent 323deg 338deg,#FFF 338deg 346deg,transparent 346deg);
+  border-radius:50%;opacity:.85}
+@keyframes bonkPop{0%{transform:translate(-50%,-50%) rotate(-12deg) scale(.2);opacity:0}
+  18%{transform:translate(-50%,-50%) rotate(-12deg) scale(1.25);opacity:1}
+  30%{transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+  80%{opacity:1}100%{transform:translate(-50%,-80%) rotate(-8deg) scale(1);opacity:0}}
+.result-quip{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px}
+
 /* MODAL / OVERLAY */
 .overlay{position:fixed;inset:0;background:rgba(31,64,104,.45);display:flex;align-items:center;
   justify-content:center;z-index:100;padding:24px;backdrop-filter:blur(4px);overflow-y:auto}
@@ -477,6 +491,7 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
 
 <div class="overlay hidden" id="result-modal">
   <div class="result-modal">
+    <div class="result-quip" id="result-quip"></div>
     <div class="result-score-wrap">
       <div class="result-score-label">YOUR SCORE</div>
       <div class="result-score" id="result-score">0</div>
@@ -639,7 +654,7 @@ function yesterdayET(){
 //   dive = bubbly "bloop", gates = marimba notes that climb a pentatonic scale with the combo,
 //   pearl = glassy bell + whoosh, close call = airy swish, new best = fanfare, zone = deep swell.
 let toneReady = false, soundOn = true;
-let fxBus, verb, bloopSyn, plopSyn, plopFilt, kalimbaSyn, tapStep = 0, pluckSyn, bellSyn, swellSyn, noiseSrc, noiseFilt, noiseEnv, tromboneSynth;
+let boingSyn, fxBus, verb, bloopSyn, plopSyn, plopFilt, kalimbaSyn, tapStep = 0, pluckSyn, bellSyn, swellSyn, noiseSrc, noiseFilt, noiseEnv, tromboneSynth;
 async function initSound(){
   if(toneReady) return;
   try {
@@ -703,6 +718,10 @@ async function initSound(){
       portamento:  0.12
     }).toDestination();
     tromboneSynth.volume.value = -6;
+    // Cartoon "BOING" spring for the crash
+    boingSyn = new Tone.Synth({ oscillator: { type: 'triangle' },
+      envelope: { attack: 0.005, decay: 0.5, sustain: 0.2, release: 0.25 } }).connect(fxBus);
+    boingSyn.volume.value = -8;
     toneReady = true;
   } catch(e){ console.warn('sound init failed', e); }
 }
@@ -769,13 +788,25 @@ const SFX = {
   } catch{} },
   hit(){ if(!sfxOK() || !tromboneSynth) return; try {
     const t = Tone.now();
+    // BONK + wobbly cartoon spring
     bloopSyn.triggerAttackRelease('C3', '16n', t);
-    tromboneSynth.triggerAttack('G4', t + 0.05);
-    tromboneSynth.setNote('E4',  t + 0.25);
-    tromboneSynth.setNote('C4',  t + 0.45);
-    tromboneSynth.setNote('A3',  t + 0.65);
-    tromboneSynth.setNote('F3',  t + 0.95);
-    tromboneSynth.triggerRelease(t + 1.45);
+    boingSyn.triggerAttackRelease(200, 0.55, t + 0.02);
+    const f = boingSyn.frequency;
+    f.setValueAtTime(200, t + 0.02);
+    [560, 230, 460, 260, 380, 280, 330].forEach((v, i) => f.exponentialRampToValueAtTime(v, t + 0.07 + i * 0.06));
+    // sad trombone "wah wah wah waaah"
+    tromboneSynth.triggerAttack('G4', t + 0.5);
+    tromboneSynth.setNote('F#4', t + 0.72);
+    tromboneSynth.setNote('F4',  t + 0.94);
+    tromboneSynth.setNote('E4',  t + 1.16);
+    tromboneSynth.triggerRelease(t + 1.75);
+    // blub blub as it floats up belly-first
+    [0.95, 1.15, 1.32].forEach((d, i) => {
+      const ff = 260 + i * 70;
+      plopSyn.triggerAttackRelease(ff, 0.08, t + d);
+      plopSyn.frequency.setValueAtTime(ff, t + d);
+      plopSyn.frequency.exponentialRampToValueAtTime(ff * 2.2, t + d + 0.07);
+    });
   } catch{} },
 };
 function buzz(ms){ try { if(navigator.vibrate) navigator.vibrate(ms); } catch{} }
@@ -1018,6 +1049,7 @@ const G = {
   obstacles: [],
   pearls: [],
   boost: { active: false, until: 0 },
+  ghost: false,
   score: 0, combo: 0, maxCombo: 0, corals: 0, gems: 0, close: 0,
   scrollSpeed: 2.5,
   bubbles: [],
@@ -1212,6 +1244,8 @@ function startGame(mode){
   G.bubbles = [];
   G.confetti = [];
   G.boost = { active: false, until: 0 };
+  G.ghost = false;
+  G.death = null;
   G.score = 0; G.combo = 0; G.maxCombo = 0; G.corals = 0; G.gems = 0; G.close = 0;
   G.scrollSpeed = 2.5;
   tapStep = 0;
@@ -1264,6 +1298,7 @@ function dive(){
 
 document.getElementById('game-canvas').addEventListener('pointerdown', e => {
   e.preventDefault();
+  if(G.dying){ G.skipDeath = true; return; }
   dive();
 });
 
@@ -1329,12 +1364,35 @@ function spawnObstacle(x){
   }
 }
 
+// Round body vs coral rectangles (the old square box also counted corner clips the body never touched).
+// 2px of forgiveness so a hair's-breadth graze is not a death.
+function hitsCoral(ob){
+  const px = G.player.x, py = G.player.y, r = G.player.r - 2;
+  if(ob.x > px + r || ob.x + ob.width < px - r) return false;
+  const top = ob.gapY, bot = ob.gapY + ob.gap;
+  if(py <= top || py >= bot) return true;            // center inside a coral
+  const cx = Math.max(ob.x, Math.min(px, ob.x + ob.width)); // nearest x on the coral
+  return Math.hypot(px - cx, py - top) < r || Math.hypot(px - cx, py - bot) < r;
+}
+
+const BONK_WORDS = ['BONK!', 'OOF!', 'SPLAT!', 'BOING!', 'OUCH!', 'YIKES!', 'GLUB?!', 'WHOOPS!'];
+const CHAR_BONK = { puffer: 'PUFF!', shark: "D'OH DOO!", turtle: 'TOO SLOW!', crab: 'PINCHED!', octopus: 'INK-CREDIBLE!', dolphin: 'EEK EEK!' };
 function gameOver(){
   if(!G.active) return;
   G.active = false;
   G.dying = performance.now();
+  const c = getCurrentChar();
+  const word = (Math.random() < 0.5 && CHAR_BONK[c.id]) || BONK_WORDS[Math.floor(Math.random() * BONK_WORDS.length)];
+  G.death = { vx: -2.4, vy: -3.4, spin: (Math.random() < 0.5 ? -1 : 1) * 0.26, puff: c.id === 'puffer' };
+  const el = document.createElement('div');
+  el.className = 'bonk';
+  el.textContent = word;
+  el.style.left = Math.max(80, Math.min(G.W - 80, G.player.x + 20)) + 'px';
+  el.style.top = Math.max(60, G.player.y - 50) + 'px';
+  document.getElementById('game-screen').appendChild(el);
+  setTimeout(() => el.remove(), 1200);
   SFX.hit();
-  buzz(60);
+  buzz([40, 60, 40]);
   pauseBGM();
   // splash of bubbles where we hit
   for(let i = 0; i < 22; i++){
@@ -1463,7 +1521,8 @@ function update(dt){
       const comboCard = document.getElementById('combo-card');
       if(mult > 1) comboCard.classList.remove('idle');
       else comboCard.classList.add('idle');
-      const isClose = !G.boost.active && ob.minClear >= 0 && ob.minClear < CLOSE_PX;
+      if(G.ghost && !G.boost.active && ob.minClear >= 0) G.ghost = false; // back in a real gap: normal rules again
+      const isClose = !G.boost.active && !G.ghost && ob.minClear >= 0 && ob.minClear < CLOSE_PX;
       // popup at player position
       if(G.combo === 3 || G.combo === 6 || G.combo === 10 || (G.combo > 10 && G.combo % 10 === 0)){
         spawnComboPopup(G.combo >= 10 ? `🔥 ${G.combo} STREAK!` : `COMBO ×${mult}!`);
@@ -1483,12 +1542,10 @@ function update(dt){
       }
       afterScore();
     }
-    // Collision (skipped during boost — invincibility window)
-    if(!G.boost.active && ob.x < G.player.x + G.player.r && ob.x + ob.width > G.player.x - G.player.r){
-      if(G.player.y - G.player.r < ob.gapY || G.player.y + G.player.r > ob.gapY + ob.gap){
-        gameOver();
-        return;
-      }
+    // Collision (skipped during boost and the ghost grace right after it)
+    if(!G.boost.active && !G.ghost && hitsCoral(ob)){
+      gameOver();
+      return;
     }
   }
 
@@ -1527,9 +1584,12 @@ function update(dt){
   }
   G.pearls = G.pearls.filter(p => p.x > -30 && !p.collected);
 
-  // Boost expiry
+  // Boost expiry. While boosted you swim THROUGH corals, so when it ends you may be inside a wall
+  // or in front of one you can no longer reach. Fair fix: stay a blinking "ghost" (still safe)
+  // until you thread one gate cleanly again.
   if(G.boost.active && now > G.boost.until){
     G.boost.active = false;
+    G.ghost = true;
   }
 
   updateBubbles(dt);
@@ -1714,6 +1774,13 @@ function drawCoralPillar(x, y, w, h, pointUp, zone){
   if(cap) ctx.drawImage(cap, x - PAD, pointUp ? y - 7 : y + h - 23, cap._w, cap._h);
 }
 
+function drawStar(ctx, x, y, r, rot){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.beginPath();
+  for(let i = 0; i < 10; i++){ const rr = i % 2 ? r * 0.45 : r; const a = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fillStyle = '#FFE14D'; ctx.fill(); ctx.strokeStyle = '#E89B1F'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.restore();
+}
 function drawPlayer(cx, cy, rot){
   const ctx = G.ctx;
   const c = getCurrentChar();
@@ -1739,10 +1806,27 @@ function drawPlayer(cx, cy, rot){
     });
   }
 
+  // dizzy stars circling after a crash
+  if(G.dying && G.death){
+    const e = performance.now() - G.dying;
+    if(e > 110){
+      for(let i = 0; i < 3; i++){
+        const a = e * 0.008 + i * (Math.PI * 2 / 3);
+        drawStar(ctx, Math.cos(a) * 26, -34 + Math.sin(a) * 8, 7, a);
+      }
+    }
+  }
+  // ghost grace after a boost: blink so you know you're still safe; also blink in the boost's last 0.4s
+  const nowT = performance.now();
+  if(!G.dying && (G.ghost || (G.boost.active && G.boost.until - nowT < 400))){
+    ctx.globalAlpha = 0.45 + 0.4 * (Math.sin(nowT * 0.03) > 0 ? 1 : 0);
+  }
+
   ctx.rotate(rot);
-  // squash & stretch on each dive tap
+  // squash & stretch on each dive tap (and a puffer blows up when it crashes)
   const sq = G.player.squash;
-  ctx.scale(1 + sq * 0.22, 1 - sq * 0.16);
+  const puff = G.dying && G.death && G.death.puff ? Math.min(1.6, 1 + (performance.now() - G.dying) / 300) : 1;
+  ctx.scale((1 + sq * 0.22) * puff, (1 - sq * 0.16) * puff);
   // Flip horizontally so the character faces the direction of travel (right).
   // Apple emoji (🐠🐬🦈 etc.) and our seahorse PNG all face LEFT natively.
   ctx.scale(-1, 1);
@@ -1768,13 +1852,24 @@ function gameLoop(timestamp){
   G.lastFrameTime = timestamp;
   const now = performance.now();
   if(G.dying){
-    // slow-motion moment after a crash, then the result card
-    updateBubbles(dt * 0.4);
-    G.player.vy = Math.min(4, G.player.vy + 0.15 * dt);
-    G.player.y = Math.min(G.H - G.player.r, G.player.y + G.player.vy * 0.4 * dt);
-    G.player.rotation = Math.min(1.6, G.player.rotation + 0.06 * dt);
+    // Cartoon crash: freeze-frame BONK → bounce back spinning → turn belly-up and float away seeing stars
+    const e = now - G.dying, d = G.death, p = G.player;
+    updateBubbles(dt * 0.6);
+    if(e > 110 && e < 650){
+      p.x += d.vx * dt; p.y += d.vy * dt; d.vy += 0.2 * dt; d.vx *= 0.985;
+      p.rotation += d.spin * dt;
+      p.y = Math.max(p.r, Math.min(G.H - SAND_H - 10, p.y));
+    } else if(e >= 650){
+      const target = Math.PI;                        // belly-up
+      let rr = p.rotation % (Math.PI * 2); if(rr < 0) rr += Math.PI * 2;
+      p.rotation = rr + (target - rr) * Math.min(1, 0.12 * dt);
+      p.y = Math.max(p.r + 10, p.y - 0.8 * dt);     // float up
+      p.x += 0.3 * dt;
+      if(Math.random() < 0.08 * dt) G.bubbles.push({ x: p.x, y: p.y - 10, r: 2 + Math.random() * 3, vx: -.3 + Math.random() * .6, vy: -1.2, life: 1 });
+    }
+    p.squash = e < 650 ? Math.abs(Math.sin(e * 0.03)) * Math.max(0, 1 - e / 650) : 0;
     render(now);
-    if(now - G.dying > 750){ G.dying = 0; endGame(); return; }
+    if(e > 1700 || (G.skipDeath && e > 600)){ G.dying = 0; G.skipDeath = false; endGame(); return; }
     G.frameId = requestAnimationFrame(gameLoop);
     return;
   }
@@ -1829,6 +1924,9 @@ async function endGame(){
   try { await patchPlayer(player.id, patch); } catch(e){ console.warn('player save failed', e); }
 
   document.getElementById('result-score').textContent = G.score.toLocaleString();
+  const QUIPS = ['🪸 The coral won this round', '😵 Seeing stars...', '🫧 Glub glub... one more?', '🐟 Fish 1 : You 0',
+    '🙃 Belly-up! Shake it off', '🧽 That coral came out of nowhere', '🌊 Wipeout!', '🦑 Even octopuses bonk sometimes'];
+  document.getElementById('result-quip').textContent = newBest && prevBest > 0 ? '🎉 Your best dive ever!' : QUIPS[Math.floor(Math.random() * QUIPS.length)];
   let bestLine = newBest ? '🎉 New high score!' : `Best: ${player.best_score.toLocaleString()}`;
   if(G.mode === 'daily') bestLine = `Daily ${today} · 🔥 ${streakValue} day streak`;
   document.getElementById('result-best').textContent = bestLine;
