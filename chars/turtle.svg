@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 170" width="230" height="170">
+<defs><radialGradient id="iris" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#3B5D8C"/><stop offset=".6" stop-color="#1A2E4E"/><stop offset="1" stop-color="#0E1B30"/></radialGradient>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7BD97F"/><stop offset="1" stop-color="#3FA65A"/></linearGradient>
+<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F2A8"/><stop offset="1" stop-color="#8FD98A"/></linearGradient></defs>
+<path d="M66 120 C48 150 70 160 92 132Z" fill="url(#k)" stroke="#3E8F4E" stroke-width="4" stroke-linejoin="round"/>
+<path d="M158 118 C186 150 206 142 184 116Z" fill="url(#k)" stroke="#3E8F4E" stroke-width="4" stroke-linejoin="round"/>
+<path d="M196 100 L222 94 L200 114Z" fill="url(#k)" stroke="#3E8F4E" stroke-width="4" stroke-linejoin="round"/>
+<path d="M70 110 C56 98 30 104 16 94 C2 84 6 54 32 46 C58 38 80 58 86 80Z" fill="url(#k)" stroke="#3E8F4E" stroke-width="4" stroke-linejoin="round"/>
+<path d="M66 116 C64 60 98 28 140 28 C186 28 208 70 204 116 Z" fill="url(#s)" stroke="#2E7D45" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#2E7D45" stroke-width="3.5" stroke-linejoin="round" opacity=".75">
+<path d="M118 50 L140 40 L162 50 L162 74 L140 84 L118 74Z"/><path d="M118 74 L100 88 L100 112"/><path d="M162 74 L182 88 L184 112"/><path d="M140 84 L140 114"/><path d="M118 50 L98 60"/><path d="M162 50 L184 62"/></g>
+<path d="M62 114 L208 114 C206 126 196 130 186 130 L82 130 C70 130 62 124 62 114Z" fill="#F5E6A8" stroke="#B59A45" stroke-width="4" stroke-linejoin="round"/>
+<path d="M120 46 C130 40 150 40 158 46" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45" fill="none"/>
+<path d="M14 80 C20 86 28 86 32 80" fill="none" stroke="#2E6B3A" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="48" cy="80" rx="7" ry="4.5" fill="#FF8FA8" opacity=".75"/>
+<g transform="translate(40 62) scale(.72)"><g><circle cx="0" cy="0" r="21" fill="#fff" stroke="#2E6B3A" stroke-width="3"/><circle cx="-2" cy="2" r="16" fill="url(#iris)"/><circle cx="-8" cy="-5" r="6.5" fill="#fff"/><circle cx="3" cy="8" r="2.6" fill="#fff" opacity=".9"/></g></g>
+</svg>

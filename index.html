@@ -276,7 +276,7 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
 .sd-preview-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1.5px}
 .sd-preview-visual{height:108px;display:flex;align-items:center;justify-content:center;
   margin:8px 0 4px;font-size:80px;line-height:1}
-.sd-preview-visual img{max-height:104px;width:auto;display:block}
+.sd-preview-visual img{max-height:104px;max-width:150px;width:auto;height:auto;display:block}
 .sd-preview-name{font-size:18px;font-weight:700;color:var(--ink)}
 .sd-preview-hint{font-size:12px;color:var(--muted);margin-top:2px}
 .sd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -287,7 +287,7 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
 .sd-card.selected{background:var(--pearl);border-color:var(--coral-deep);
   box-shadow:0 0 0 3px rgba(255,139,111,.18)}
 .sd-card .sd-vis{height:48px;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1}
-.sd-card .sd-vis img{max-height:46px;width:auto;display:block}
+.sd-card .sd-vis img{max-height:46px;max-width:92%;width:auto;height:auto;display:block}
 .sd-card .sd-name{font-size:12px;font-weight:700;color:var(--ink);margin-top:4px}
 .sd-card.selected .sd-name{color:var(--coral-deep)}
 .sd-badge{position:absolute;top:4px;right:4px;background:var(--coral-deep);color:#fff;
@@ -295,7 +295,8 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
 .sd-card.locked{background:#EEF4F7;cursor:pointer}
 .sd-card.locked .sd-vis{filter:grayscale(1) brightness(.6);opacity:.55}
 .sd-card.locked .sd-name{color:var(--muted)}
-.sd-lock{position:absolute;inset:auto 0 30px 0;font-size:10px;font-weight:700;color:var(--ink)}
+.sd-lock{position:absolute;top:4px;left:4px;font-size:10px;font-weight:700;color:var(--ink);background:#fff;
+  border:1.5px solid var(--shallow);border-radius:8px;padding:1px 5px;line-height:1.4;z-index:1}
 .sd-confirm{display:block;width:100%;padding:14px;background:var(--coral-deep);color:#fff;
   font-size:16px;font-weight:700;border:none;border-radius:14px;cursor:pointer;
   font-family:inherit;letter-spacing:.3px}
@@ -313,7 +314,7 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
 .home-charbtn-icon{width:36px;height:36px;border-radius:50%;background:var(--bg-light);
   display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
   overflow:hidden}
-.home-charbtn-icon img{width:34px;height:auto;display:block}
+.home-charbtn-icon img{max-width:32px;max-height:32px;width:auto;height:auto;display:block}
 .home-charbtn-text{flex:1;text-align:left}
 .home-charbtn-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px}
 .home-charbtn-name{font-size:15px;font-weight:700;color:var(--ink);margin-top:1px}
@@ -328,7 +329,7 @@ body{font-family:'Quicksand',-apple-system,BlinkMacSystemFont,system-ui,sans-ser
   transform:scaleX(-1);
   filter:drop-shadow(0 2px 4px rgba(31,64,104,.15));-webkit-user-drag:none;pointer-events:none}
 .player-avatar{overflow:hidden}
-.player-avatar img{width:38px;height:auto;display:block;transform:scaleX(-1)}
+.player-avatar img{max-width:38px;max-height:38px;width:auto;height:auto;display:block;transform:scaleX(-1)}
 .sd-preview-visual img{transform:scaleX(-1)}
 .sd-card .sd-vis img{transform:scaleX(-1)}
 .home-charbtn-icon img{transform:scaleX(-1)}
@@ -546,15 +547,25 @@ const SEAHORSE_SVG_INLINE = `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org
 const SEAHORSE_PNG_SRC = 'seahorse.png';
 
 const CHARACTERS = [
-  { id:'seahorse', name:'Seahorse',      type:'image', src:SEAHORSE_PNG_SRC, ico:'🐴', hint:'WATER POP main character', unlock:0 },
-  { id:'fish',     name:'Tropical Fish', type:'emoji', ico:'🐠', hint:'Reef regular', unlock:0 },
-  { id:'puffer',   name:'Pufferfish',    type:'emoji', ico:'🐡', hint:'Inflates when scared', unlock:10 },
-  { id:'turtle',   name:'Turtle',        type:'emoji', ico:'🐢', hint:'Slow & steady', unlock:20 },
-  { id:'crab',     name:'Crab',          type:'emoji', ico:'🦀', hint:'Sideways hopper', unlock:30 },
-  { id:'octopus',  name:'Octopus',       type:'emoji', ico:'🐙', hint:'Eight arms of cool', unlock:45 },
-  { id:'dolphin',  name:'Dolphin',       type:'emoji', ico:'🐬', hint:'Ocean MVP', unlock:65 },
-  { id:'shark',    name:'Baby Shark',    type:'emoji', ico:'🦈', hint:'Doo doo doo', unlock:90 },
+  // Every friend is a drawn illustration (same soft style as the seahorse), all facing LEFT like the seahorse PNG.
+  // w/h = size drawn in the game.
+  { id:'seahorse', name:'Seahorse',      type:'image', src:SEAHORSE_PNG_SRC,    ico:'🐴', w:44, h:60, hint:'WATER POP main character', unlock:0 },
+  { id:'fish',     name:'Tropical Fish', type:'image', src:'chars/fish.svg',    ico:'🐠', w:72, h:56, hint:'Reef regular', unlock:0 },
+  { id:'puffer',   name:'Pufferfish',    type:'image', src:'chars/puffer.svg',  ico:'🐡', w:64, h:61, hint:'Inflates when scared', unlock:10 },
+  { id:'turtle',   name:'Turtle',        type:'image', src:'chars/turtle.svg',  ico:'🐢', w:76, h:56, hint:'Slow & steady', unlock:20 },
+  { id:'crab',     name:'Crab',          type:'image', src:'chars/crab.svg',    ico:'🦀', w:72, h:56, hint:'Sideways hopper', unlock:30 },
+  { id:'octopus',  name:'Octopus',       type:'image', src:'chars/octopus.svg', ico:'🐙', w:64, h:61, hint:'Eight arms of cool', unlock:45 },
+  { id:'dolphin',  name:'Dolphin',       type:'image', src:'chars/dolphin.svg', ico:'🐬', w:80, h:53, hint:'Ocean MVP', unlock:65 },
+  { id:'shark',    name:'Baby Shark',    type:'image', src:'chars/shark.svg',   ico:'🦈', w:80, h:57, hint:'Doo doo doo', unlock:90 },
 ];
+// Preload every friend picture for the game canvas
+const CHAR_IMGS = {};
+CHARACTERS.forEach(c => { if(c.type === 'image' && c.id !== 'seahorse'){ const im = new Image(); im.src = c.src; CHAR_IMGS[c.id] = im; } });
+function getCharDrawable(c){
+  if(c.id === 'seahorse') return getSeahorseDrawable();
+  const im = CHAR_IMGS[c.id];
+  return im && im.complete && im.naturalWidth ? im : null;
+}
 // Friends unlock as your best score grows (a goal to chase). Anyone already using a friend keeps it.
 function isUnlocked(c){ return (c.unlock || 0) <= ((player && player.best_score) || 0) || c.id === getCurrentCharId(); }
 function nextLocked(best){ return CHARACTERS.find(c => (c.unlock || 0) > best) || null; }
@@ -628,7 +639,7 @@ function yesterdayET(){
 //   dive = bubbly "bloop", gates = marimba notes that climb a pentatonic scale with the combo,
 //   pearl = glassy bell + whoosh, close call = airy swish, new best = fanfare, zone = deep swell.
 let toneReady = false, soundOn = true;
-let fxBus, verb, bloopSyn, pluckSyn, bellSyn, swellSyn, noiseSrc, noiseFilt, noiseEnv, tromboneSynth;
+let fxBus, verb, bloopSyn, plopSyn, plopFilt, kalimbaSyn, tapStep = 0, pluckSyn, bellSyn, swellSyn, noiseSrc, noiseFilt, noiseEnv, tromboneSynth;
 async function initSound(){
   if(toneReady) return;
   try {
@@ -642,6 +653,19 @@ async function initSound(){
       envelope: { attack: 0.001, decay: 0.16, sustain: 0, release: 0.06 }
     }).connect(fxBus);
     bloopSyn.volume.value = -9;
+    // Tap sound: a round, soft bubble "plop" (pitch glides UP like a real bubble) ...
+    plopFilt = new Tone.Filter(1400, 'lowpass').connect(fxBus);
+    plopSyn = new Tone.Synth({ oscillator: { type: 'sine' },
+      envelope: { attack: 0.004, decay: 0.09, sustain: 0, release: 0.05 } }).connect(plopFilt);
+    plopSyn.volume.value = -11;
+    // ... plus a quiet kalimba note that walks a little melody, so tapping feels musical
+    kalimbaSyn = new Tone.PolySynth(Tone.FMSynth, {
+      harmonicity: 2, modulationIndex: 1.6, oscillator: { type: 'sine' },
+      envelope: { attack: 0.003, decay: 0.5, sustain: 0, release: 0.6 },
+      modulation: { type: 'triangle' },
+      modulationEnvelope: { attack: 0.002, decay: 0.08, sustain: 0, release: 0.1 }
+    }).connect(fxBus);
+    kalimbaSyn.volume.value = -20;
     pluckSyn = new Tone.PolySynth(Tone.FMSynth, {
       harmonicity: 3.01, modulationIndex: 9, oscillator: { type: 'sine' },
       envelope: { attack: 0.002, decay: 0.32, sustain: 0, release: 0.35 },
@@ -683,6 +707,8 @@ async function initSound(){
   } catch(e){ console.warn('sound init failed', e); }
 }
 const PENTA = ['C','D','E','G','A'];
+// a gentle 16-note pentatonic tune; each tap plays the next note (never sounds wrong, makes you want to keep tapping)
+const TAP_TUNE = ['E5','G5','A5','G5','E5','D5','C5','D5','E5','G5','C6','A5','G5','E5','D5','E5'];
 function pentaNote(step){ step = Math.max(0, step); return PENTA[step % 5] + (4 + Math.floor(step / 5)); }
 function whoosh(from, to, len, vol){
   const t = Tone.now();
@@ -695,8 +721,12 @@ function whoosh(from, to, len, vol){
 function sfxOK(){ return soundOn && toneReady; }
 const SFX = {
   dive(){ if(!sfxOK()) return; try {
-    const n = ['D5','E5','F#5','G5'][Math.floor(Math.random()*4)];
-    bloopSyn.triggerAttackRelease(n, '32n');
+    const t = Tone.now();
+    const f = 230 + Math.random() * 40;
+    plopSyn.triggerAttackRelease(f, 0.08, t);
+    plopSyn.frequency.setValueAtTime(f, t);
+    plopSyn.frequency.exponentialRampToValueAtTime(f * 2.3, t + 0.07);
+    kalimbaSyn.triggerAttackRelease(TAP_TUNE[tapStep++ % TAP_TUNE.length], '16n', t + 0.01);
   } catch{} },
   pass(combo){ if(!sfxOK()) return; try {
     const t = Tone.now();
@@ -1184,6 +1214,7 @@ function startGame(mode){
   G.boost = { active: false, until: 0 };
   G.score = 0; G.combo = 0; G.maxCombo = 0; G.corals = 0; G.gems = 0; G.close = 0;
   G.scrollSpeed = 2.5;
+  tapStep = 0;
   G.dist = 0; G.trailTick = 0;
   G.zoneIdx = 0; G.zonePrev = 0; G.zoneMixAt = 0;
   G.bestAtStart = (player && player.best_score) || 0;
@@ -1716,9 +1747,9 @@ function drawPlayer(cx, cy, rot){
   // Apple emoji (🐠🐬🦈 etc.) and our seahorse PNG all face LEFT natively.
   ctx.scale(-1, 1);
   if(c.type === 'image'){
-    const img = getSeahorseDrawable();
+    const img = getCharDrawable(c);
     if(img){
-      const w = 44, h = 60;
+      const w = c.w || 44, h = c.h || 60;
       ctx.drawImage(img, -w/2, -h/2, w, h);
     }
   } else {
@@ -1814,7 +1845,7 @@ async function endGame(){
     extra.push(`<div class="rx-line hot">😩 So close! Just <strong>${prevBest - G.score + 1}</strong> more to beat your best</div>`);
   const unlocked = CHARACTERS.filter(c => (c.unlock || 0) > prevBest && (c.unlock || 0) <= player.best_score);
   if(unlocked.length){
-    extra.push(unlocked.map(c => `<div class="rx-line unlock">🔓 New SeaDex friend: ${c.type === 'image' ? '' : c.ico + ' '}${c.name}!</div>`).join(''));
+    extra.push(unlocked.map(c => `<div class="rx-line unlock">🔓 New SeaDex friend: ${c.ico} ${c.name}!</div>`).join(''));
     setTimeout(() => SFX.unlock(), 350);
   } else {
     const nx = nextLocked(player.best_score);
@@ -1839,7 +1870,7 @@ document.getElementById('result-home').addEventListener('click', () => {
 function buildShareText(){
   const c = getCurrentChar();
   // For seahorse (no native emoji), use name only; for others use emoji + name
-  const charLabel = c.type === 'image' ? c.name : `${c.ico} ${c.name}`;
+  const charLabel = c.id === 'seahorse' ? c.name : `${c.ico} ${c.name}`;
   const gems = G.gems || 0;
   const url = window.location.origin + window.location.pathname;
   if(G.mode === 'daily'){
