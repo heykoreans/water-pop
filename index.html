@@ -1244,7 +1244,7 @@ function startGame(mode){
   G.bubbles = [];
   G.confetti = [];
   G.boost = { active: false, until: 0 };
-  G.ghost = false;
+  G.ghost = false; G.ghostGates = 0;
   G.death = null;
   G.score = 0; G.combo = 0; G.maxCombo = 0; G.corals = 0; G.gems = 0; G.close = 0;
   G.scrollSpeed = 2.5;
@@ -1508,6 +1508,13 @@ function update(dt){
     // Score when passed
     if(!ob.passed && ob.x + ob.width < G.player.x){
       ob.passed = true;
+      // Ghost grace is only a safety net. Swimming through a coral is safe but scores nothing, and the
+      // grace runs out after two corals (no more floating through corals forever for free points).
+      if(G.ghost && !G.boost.active && ob.minClear < 0){
+        G.ghostGates++;
+        spawnComboPopup('👻 safe!', 'close');
+        continue;
+      }
       G.corals++;
       G.combo++;
       G.maxCombo = Math.max(G.maxCombo, G.combo);
@@ -1547,6 +1554,11 @@ function update(dt){
       gameOver();
       return;
     }
+  }
+
+  // Ghost grace is used up once two corals have been passed through and the body is clear of every coral
+  if(G.ghost && !G.boost.active && G.ghostGates >= 2 && !G.obstacles.some(o => o.x < px + pr && o.x + o.width > px - pr)){
+    G.ghost = false;
   }
 
   // Remove off-screen
@@ -1589,7 +1601,7 @@ function update(dt){
   // until you thread one gate cleanly again.
   if(G.boost.active && now > G.boost.until){
     G.boost.active = false;
-    G.ghost = true;
+    G.ghost = true; G.ghostGates = 0;
   }
 
   updateBubbles(dt);
